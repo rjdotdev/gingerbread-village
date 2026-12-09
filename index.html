@@ -1,0 +1,1080 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101829">
+  <title>Gingerbread Village | A Guildmas Mini Game</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #101829;
+      --ink: #fff5e5;
+      --muted: #b7c4d9;
+      --gold: #ffcf83;
+      --rose: #f5a3ab;
+      --rule: #384661;
+      --display: Georgia, "Times New Roman", serif;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      min-width: 0;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 50% -8%, #263957 0, transparent 54%),
+        linear-gradient(170deg, #101829, #131e33 70%, #0f1728);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+
+    button { font: inherit; }
+    button:focus-visible { outline: 2px solid #fff7d6; outline-offset: 4px; }
+    [hidden] { display: none !important; }
+
+    .page-wrap {
+      width: min(100% - 64px, 1216px);
+      margin-inline: auto;
+    }
+
+    .masthead, .credits {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: .68rem;
+      font-weight: 650;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    .masthead {
+      min-height: 62px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .mast-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+    }
+
+    .mast-mark { width: 27px; height: 27px; flex: none; color: var(--gold); }
+    .edition { text-align: right; }
+    .hero { padding: 29px 0 30px; text-align: center; }
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin: 0 0 6px;
+      color: var(--rose);
+      font-size: .675rem;
+      font-weight: 750;
+      letter-spacing: .25em;
+      line-height: 1.25;
+      text-transform: uppercase;
+    }
+
+    .hero-spark { width: 12px; height: 12px; color: var(--gold); }
+    .hero h1 {
+      margin: 0;
+      color: var(--ink);
+      font: 700 clamp(2.35rem, 7vw, 5.4rem) / 1 var(--display);
+      letter-spacing: -.06em;
+      text-wrap: balance;
+      text-shadow: 0 4px 24px #f9b56a28;
+    }
+
+    .hero-summary {
+      max-width: 65ch;
+      margin: 13px auto 0;
+      color: var(--muted);
+      font-size: clamp(.875rem, 2.2vw, 1rem);
+      text-wrap: pretty;
+    }
+
+    .village-board {
+      border: 1px solid #556582;
+      border-radius: 23px;
+      background: #141f36;
+      box-shadow: 0 1px 0 #ffffff12 inset, 0 16px 54px #070b1670;
+    }
+
+    #village-scene {
+      --village-ground-depth: 86px;
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      align-items: end;
+      min-width: 0;
+      min-height: 456px;
+      padding: 96px 0 53px;
+      border-radius: 22px 22px 0 0;
+      background: linear-gradient(#192546, #3f5579);
+    }
+
+    .credits {
+      min-height: 61px;
+      margin-top: 8px;
+    }
+
+    .credits span:first-child { color: var(--gold); }
+    .credits span:last-child { text-align: right; }
+    .noscript-note { margin: 0; padding: 12px 20px; color: var(--gold); }
+    @media (max-width: 720px) {
+      .page-wrap { width: min(100% - 28px, 1216px); }
+      .masthead { min-height: 51px; }
+      .masthead, .credits { font-size: .6rem; letter-spacing: .12em; }
+      .mast-mark { width: 23px; height: 23px; }
+      .mast-brand { gap: 7px; }
+      .hero { padding: 23px 0 22px; }
+      .hero-kicker { font-size: .59rem; letter-spacing: .2em; }
+      .hero-summary { margin-top: 10px; }
+      .village-board { border-radius: 17px; }
+      #village-scene {
+        --village-ground-depth: 52px;
+        --village-moon-top: 25px;
+        min-height: 0;
+        padding: 75px 0 34px;
+        border-radius: 16px 16px 0 0;
+      }
+      .credits { min-height: 47px; }
+    }
+
+    .village-decor {
+      --gd-ground: var(--village-ground-depth, clamp(62px, 8vw, 108px));
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 88% 9%, #a76ab22b 0%, transparent 41%),
+        radial-gradient(ellipse at 25% 59%, #a15b8c34, transparent 54%),
+        linear-gradient(174deg, #171a37 7%, #272747 53%, #434769 85%, #777096 100%);
+    }
+
+    .village-decor * { pointer-events: none; }
+
+    .village-decor > svg {
+      position: absolute;
+      display: block;
+    }
+
+    .gd-sky {
+      inset: 0 0 auto;
+      width: 100%;
+      height: 68%;
+    }
+
+    .gd-moon {
+      top: var(--village-moon-top, clamp(23px, 8%, 56px));
+      right: var(--village-moon-right, clamp(19px, 7%, 92px));
+      width: clamp(50px, 8vw, 96px);
+      height: auto;
+      overflow: visible;
+      filter: drop-shadow(0 0 13px #f4cca254);
+    }
+
+    .gd-snowscape {
+      inset: auto 0 0;
+      width: 100%;
+      height: calc(var(--gd-ground) + clamp(70px, 10vw, 138px));
+    }
+
+    .gd-candy {
+      bottom: clamp(3px, 1.4vw, 17px);
+      width: clamp(61px, 12%, 154px);
+      height: auto;
+      overflow: visible;
+    }
+
+    .gd-candy--west { left: var(--village-candy-inset, 1.7%); }
+    .gd-candy--east { right: var(--village-candy-inset, 1.7%); }
+
+    /* Below the widest layout the house row spans the board, so the candies must fit under the name labels. */
+    @media (min-width: 721px) and (max-width: 1279px) {
+      #village-scene { --village-ground-depth: 97px; padding-bottom: 64px; }
+      .gd-candy { bottom: 4px; width: clamp(58px, 5.9vw, 72px); }
+    }
+
+    @media (max-width: 720px) {
+      #village-scene { --village-ground-depth: 74px; padding-bottom: 56px; }
+      .gd-candy { bottom: 3px; width: 54px; }
+    }
+
+    .gd-glint {
+      position: absolute;
+      left: var(--gd-x);
+      top: var(--gd-y);
+      display: block;
+      width: var(--gd-size, 13px);
+      aspect-ratio: 1;
+      background: #ffe6c0;
+      clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+      opacity: .82;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .gd-glint--shimmer {
+        animation: gd-shimmer 4s ease-in-out var(--gd-delay, 0s) 1;
+      }
+    }
+
+    @keyframes gd-shimmer {
+      0%, 100% { transform: scale(1); opacity: .82; }
+      50% { transform: scale(.72); opacity: .48; }
+    }
+
+    .house-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: end;
+      gap: clamp(.45rem, 1.65vw, 1.45rem);
+      width: min(100%, 1060px);
+      margin-inline: auto;
+      position: relative;
+      z-index: 2;
+    }
+    .village-terrace { display: none; }
+    @media (min-width: 306px) and (max-width: 720px) {
+      .village-terrace {
+        position: absolute;
+        z-index: -1;
+        inset: calc(50% - 62px) 0 auto;
+        display: block;
+        width: 100%;
+        height: 76px;
+        mask-image: linear-gradient(#000 38%, transparent 92%),
+          linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+        mask-composite: intersect;
+        pointer-events: none;
+      }
+    }
+    .ginger-house {
+      --window-frame: #f5adbe;
+      --window-cross: #de9b96;
+      --house-jewel: #ff9cb5;
+      min-width: 0;
+      text-align: center;
+    }
+    .ginger-house--bakery {
+      --window-frame: #9ce3ca;
+      --window-cross: #86cfc1;
+      --house-jewel: #a3e4c8;
+    }
+    .ginger-house--bellhouse {
+      --window-frame: #d7bcff;
+      --window-cross: #c9b7f1;
+      --house-jewel: #d7c1ff;
+    }
+    .ginger-house--inn {
+      --window-frame: #97deef;
+      --window-cross: #91bfdb;
+      --house-jewel: #a2dcf4;
+    }
+    .house-figure {
+      position: relative;
+      aspect-ratio: 220 / 218;
+    }
+    .house-art {
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .house-art .house-icing {
+      fill: none;
+      stroke: #fff1d9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .house-art .house-crumb {
+      fill: none;
+      stroke: #743947;
+      stroke-linecap: round;
+      opacity: .42;
+    }
+    .house-name {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .45em;
+      position: relative;
+      margin: -.16em auto 0;
+      padding: .37em .7em .41em;
+      border: 1px solid #63749e;
+      border-radius: 1em;
+      background: #1d2a4d;
+      color: #fff4df;
+      box-shadow: 0 2px 0 #13213a;
+      font: 700 clamp(.69rem, 1.45vw, .86rem)/1.1 Georgia, serif;
+      letter-spacing: .045em;
+    }
+    .house-name::before, .house-name::after {
+      content: "";
+      width: .29em;
+      height: .29em;
+      flex: none;
+      transform: rotate(45deg);
+      background: var(--house-jewel);
+    }
+    .house-window {
+      box-sizing: border-box;
+      position: absolute;
+      inset: auto;
+      top: calc(var(--wy) * 100% / 218);
+      left: calc(var(--wx) * 100% / 220);
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      width: clamp(44px, 25%, 58px);
+      height: clamp(44px, 26%, 64px);
+      margin: 0;
+      padding: 0;
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-radius: 44% 44% 25% 25%;
+      box-shadow: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .house-window--round { border-radius: 50%; }
+    .house-window .house-glass {
+      --pane-highlight: #405471;
+      --pane-corner: #242842;
+      --pane-shadow: #141d32;
+      --pane-cross: var(--window-cross);
+      --pane-frame: var(--window-frame);
+      --pane-sill: #7b3d43;
+      box-sizing: border-box;
+      position: relative;
+      display: block;
+      width: 75%;
+      height: 76%;
+      border: clamp(2px, .33vw, 4px) solid var(--pane-frame);
+      border-radius: 44% 44% 21% 21%;
+      background: radial-gradient(ellipse at 34% 22%, var(--pane-highlight), var(--pane-corner) 56%, var(--pane-shadow));
+      box-shadow: inset 0 0 0 1px #16243a4d, 0 2px 0 1px var(--pane-sill);
+      overflow: hidden;
+      pointer-events: none;
+      transition: background-color .2s, box-shadow .2s, border-color .2s;
+    }
+    .house-window--round .house-glass {
+      width: 74%;
+      height: auto;
+      aspect-ratio: 1;
+      border-radius: 50%;
+    }
+    .house-window .house-glass::before,
+    .house-window .house-glass::after {
+      content: "";
+      position: absolute;
+      background: var(--pane-cross);
+    }
+    .house-window .house-glass::before {
+      inset: 0 auto 0 50%;
+      width: clamp(1.5px, .22vw, 2.5px);
+      transform: translateX(-50%);
+    }
+    .house-window .house-glass::after {
+      inset: 54% 0 auto;
+      height: clamp(1.5px, .22vw, 2.5px);
+    }
+    .house-window[aria-pressed="true"] .house-glass {
+      --pane-highlight: #fffadd;
+      --pane-corner: #ffd16a;
+      --pane-shadow: #ec812e;
+      --pane-cross: #a55028;
+      --pane-frame: #fff1b5;
+      --pane-sill: #a96140;
+      box-shadow: inset 0 0 6px #f58732a0, 0 2px 0 1px var(--pane-sill), 0 0 7px #ffe19e, 0 0 19px #ffab51b0;
+    }
+    @media (hover: hover) {
+      .house-window:hover:not(:focus-visible):not([data-hint]) .house-glass { outline: 2px solid #fff1d9; outline-offset: 2px; }
+    }
+    .house-window:focus-visible,
+    .house-window[data-hint]:focus {
+      outline: 3px solid #fff8bf;
+      outline-offset: 1px;
+      box-shadow: 0 0 0 6px #192840;
+      z-index: 1;
+    }
+    @media (max-width: 720px) {
+      .house-row {
+        width: min(100%, 480px);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        row-gap: .45rem;
+      }
+    }
+    @media (max-width: 305px) {
+      .house-row { grid-template-columns: minmax(0, 205px); justify-content: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .house-window .house-glass { transition: none; }
+    }
+    @media (forced-colors: active) {
+      .house-window .house-glass { forced-color-adjust: none; }
+      .house-window:focus-visible,
+      .house-window[data-hint]:focus { outline-color: Highlight; }
+    }
+
+    .village-game:not([hidden]) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.85rem clamp(0.85rem, 2.5vw, 1.25rem);
+      border-top: 1px solid #556582;
+      border-radius: 0 0 22px 22px;
+      background: #1b263e;
+      color: #fff6df;
+      text-align: left;
+    }
+
+    .village-game__icon {
+      display: grid;
+      width: 2.5rem;
+      height: 2.5rem;
+      place-items: center;
+      border: 1px solid #6e5b5f;
+      border-radius: 0.7rem;
+      background: #373047;
+      color: #ffcf83;
+    }
+
+    .village-game__icon svg {
+      display: block;
+      width: 1.35rem;
+      height: 1.35rem;
+    }
+
+    .village-game__title {
+      margin: 0 0 0.22rem;
+      color: #c9cee7;
+      font-size: 0.69rem;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+
+    .village-game__message {
+      margin: 0;
+      color: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .village-game__meter {
+      display: block;
+      width: 100%;
+      max-width: 21rem;
+      height: 0.37rem;
+      margin: 0.45rem 0 0;
+      appearance: none;
+      overflow: hidden;
+      border: 0;
+      border-radius: 1rem;
+      background: #48516f;
+      color: #ffca77;
+      accent-color: #ffca77;
+    }
+
+    .village-game__meter::-webkit-progress-bar {
+      border-radius: 1rem;
+      background: #48516f;
+    }
+
+    .village-game__meter::-webkit-progress-value {
+      border-radius: 1rem;
+      background: linear-gradient(90deg, #eb8e63, #ffe29b);
+    }
+
+    .village-game__meter::-moz-progress-bar {
+      border-radius: 1rem;
+      background: linear-gradient(90deg, #eb8e63, #ffe29b);
+    }
+
+    .village-game__action {
+      min-height: 2.75rem;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid #8b7367;
+      border-radius: 0.7rem;
+      background: #373047;
+      color: #fff3d8;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .village-game__action:hover {
+      border-color: #edc78a;
+      background: #4a3a51;
+    }
+
+    .village-game__action:focus-visible {
+      outline: 3px solid #ffdc99;
+      outline-offset: 3px;
+    }
+
+    .village-game[data-complete] {
+      border-top-color: #998268;
+    }
+
+    .village-game[data-complete] .village-game__icon,
+    .village-game[data-complete] .village-game__action {
+      border-color: #ffda92;
+      background: #ffda92;
+      color: #2d2140;
+    }
+
+    .village-game[data-complete] .village-game__action:hover {
+      background: #ffebbe;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .village-game[data-complete] .village-game__icon {
+        animation: village-game-glimmer 650ms ease-out;
+      }
+
+      @keyframes village-game-glimmer {
+        0%, 100% { box-shadow: 0 0 0 0 rgb(255 218 146 / 0); }
+        40% { box-shadow: 0 0 0.8rem 0.35rem rgb(255 218 146 / 0.45); }
+      }
+    }
+
+    @media (forced-colors: active) {
+      .village-game__meter {
+        height: .5rem;
+        border: 1px solid CanvasText;
+        background: Canvas;
+        forced-color-adjust: none;
+      }
+
+      .village-game__meter::-webkit-progress-bar { background: Canvas; }
+      .village-game__meter::-webkit-progress-value { background: Highlight; }
+      .village-game__meter::-moz-progress-bar { background: Highlight; }
+
+      .village-game__action:focus-visible {
+        outline-color: Highlight;
+      }
+    }
+    .village-board:has(.village-game[data-complete]) {
+      border-color: #c69b6b;
+      box-shadow: 0 12px 54px #070b1670, 0 0 30px #e6a85a21;
+    }
+
+    #village-scene:has(+ .village-game[hidden]) {
+      border-radius: inherit;
+    }
+
+    @media (max-width: 720px) {
+      .village-game:not([hidden]) {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: .5rem;
+        padding: .7rem .75rem;
+        border-radius: 0 0 16px 16px;
+      }
+      .village-game__icon { display: none; }
+      .village-game__message { font-size: .81rem; }
+      .village-game__action {
+        padding-inline: .61rem;
+        font-size: .75rem;
+      }
+    }
+
+    @media (max-width: 359px) {
+      .village-game:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
+      .village-game__meter { max-width: none; }
+      .village-game__action { width: 100%; }
+      .credits {
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        padding-block: 10px;
+      }
+      .credits span:last-child { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <header class="masthead">
+      <span class="mast-brand">
+        <svg class="mast-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="16" cy="16" r="14" opacity=".58"/>
+          <path d="m8 16 8-7 8 7M10.5 14v9h11v-9M15 23v-5h2v5m4-12.5v-2m0 0h-2v4"/>
+        </svg>
+        The Winter Post
+      </span>
+      <span class="edition">Guildmas Edition</span>
+    </header>
+
+    <main>
+      <div class="hero">
+        <p class="hero-kicker">
+          <svg class="hero-spark" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 0c.6 6.2 3.8 9.4 10 10-6.2.6-9.4 3.8-10 10C9.4 13.8 6.2 10.6 0 10 6.2 9.4 9.4 6.2 10 0Z"/></svg>
+          The lighting ceremony
+          <svg class="hero-spark" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 0c.6 6.2 3.8 9.4 10 10-6.2.6-9.4 3.8-10 10C9.4 13.8 6.2 10.6 0 10 6.2 9.4 9.4 6.2 10 0Z"/></svg>
+        </p>
+        <h1>Gingerbread Village</h1>
+        <p class="hero-summary">Light every window to bring a little warmth to the longest night.</p>
+      </div>
+
+      <section class="village-board" aria-label="Window lighting game">
+        <noscript><p class="noscript-note">Enable JavaScript to light the village windows.</p></noscript>
+        <div id="village-scene">
+          <div class="village-decor" aria-hidden="true">
+            <svg class="gd-sky" viewBox="0 0 1200 300" preserveAspectRatio="none" focusable="false">
+              <defs>
+                <pattern id="gd-grain" width="19" height="23" patternUnits="userSpaceOnUse">
+                  <path d="M2 4h.8m10 13h.6m4-9h1m-13 13h.6" stroke="#f5ebff" stroke-width=".6" opacity=".22"/>
+                  <path d="M7 1h.6m9 19h.5M3 11h.5" stroke="#06071d" stroke-width=".7" opacity=".26"/>
+                </pattern>
+                <linearGradient id="gd-wisp" x1="0" y1="0" x2="1" y2=".6" gradientUnits="objectBoundingBox">
+                  <stop stop-color="#c49cdb" stop-opacity="0"/>
+                  <stop offset=".36" stop-color="#d5afdf" stop-opacity=".1"/>
+                  <stop offset=".69" stop-color="#95b6d5" stop-opacity=".12"/>
+                  <stop offset="1" stop-color="#95b6d5" stop-opacity="0"/>
+                </linearGradient>
+                <filter id="gd-aurora-soften" x="-10%" y="-35%" width="120%" height="170%">
+                  <feGaussianBlur stdDeviation="7 6"/>
+                </filter>
+              </defs>
+              <path fill="url(#gd-grain)" d="M0 0h1200v300H0z"/>
+              <g fill="none" stroke="url(#gd-wisp)" stroke-linecap="round" filter="url(#gd-aurora-soften)">
+                <path stroke-width="24" d="M-54 195C157 83 317 211 530 178S894 38 1239 96"/>
+                <path stroke-width="9" d="M-41 204C171 108 365 230 547 198S901 70 1235 106"/>
+              </g>
+              <g fill="none" stroke="#dde4fd" stroke-linecap="round">
+                <path opacity=".72" stroke-width="1.5" vector-effect="non-scaling-stroke" d="M36 47h.01M78 106h.01M141 25h.01M163 186h.01M216 80h.01M289 28h.01M333 129h.01M406 67h.01M451 182h.01M502 26h.01M586 105h.01M693 33h.01M727 125h.01M799 49h.01M842 167h.01M899 20h.01M979 110h.01M1055 23h.01M1105 194h.01M1160 65h.01"/>
+                <path opacity=".45" stroke-width="1.2" vector-effect="non-scaling-stroke" d="M29 133h.01M69 229h.01M114 142h.01M129 69h.01M226 167h.01M263 211h.01M375 27h.01M385 203h.01M466 129h.01M536 228h.01M561 56h.01M641 205h.01M669 61h.01M750 205h.01M809 88h.01M890 139h.01M942 201h.01M1020 140h.01M1137 97h.01M1171 228h.01"/>
+              </g>
+              <path fill="none" stroke="#f7d5bb" stroke-linecap="round" opacity=".58" stroke-width="2" vector-effect="non-scaling-stroke"
+                d="M57 176h.01M194 54h.01M322 173h.01M471 48h.01M612 143h.01M739 67h.01M858 188h.01M937 36h.01M1049 152h.01M1138 37h.01"/>
+            </svg>
+
+            <span class="gd-glint gd-glint--shimmer" style="--gd-x: 10%; --gd-y: 16%; --gd-size: 16px"></span>
+            <span class="gd-glint" style="--gd-x: 24%; --gd-y: 9%; --gd-size: 8px"></span>
+            <span class="gd-glint" style="--gd-x: 42%; --gd-y: 23%; --gd-size: 10px"></span>
+            <span class="gd-glint gd-glint--shimmer" style="--gd-x: 64%; --gd-y: 11%; --gd-delay: .65s"></span>
+            <span class="gd-glint" style="--gd-x: 94%; --gd-y: 31%; --gd-size: 9px"></span>
+
+            <svg class="gd-moon" viewBox="0 0 96 96" focusable="false">
+              <defs>
+                <linearGradient id="gd-moon-glaze" x1="0" y1="0" x2=".8" y2="1">
+                  <stop stop-color="#fff4db"/>
+                  <stop offset="1" stop-color="#deb3ae"/>
+                </linearGradient>
+              </defs>
+              <path d="M42 9c-13 14-15 35-3 49 10 13 28 18 43 11-10 16-29 21-47 16C15 79 5 60 9 41 12 24 25 13 42 9Z"
+                fill="url(#gd-moon-glaze)" stroke="#fff1d8" stroke-width="1.2"/>
+              <path d="M14 45c2-12 9-23 19-29M23 69c7 8 16 12 28 12" fill="none" stroke="#fffae9" stroke-opacity=".7" stroke-linecap="round"/>
+              <path d="M73 18l1.8 6.2 6.2 1.8-6.2 1.8L73 34l-1.8-6.2L65 26l6.2-1.8Zm12 26 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z" fill="#ffe7c4"/>
+            </svg>
+
+            <svg class="gd-snowscape" viewBox="0 0 1200 220" preserveAspectRatio="none" focusable="false">
+              <defs>
+                <linearGradient id="gd-distant-snow" x2="0" y2="1">
+                  <stop stop-color="#9092b8"/>
+                  <stop offset="1" stop-color="#62698f"/>
+                </linearGradient>
+                <linearGradient id="gd-middle-snow" x2=".12" y2="1">
+                  <stop stop-color="#d1d3e6"/>
+                  <stop offset="1" stop-color="#939ebc"/>
+                </linearGradient>
+                <linearGradient id="gd-near-snow" x2=".12" y2="1">
+                  <stop stop-color="#eff0f6"/>
+                  <stop offset=".62" stop-color="#cbd3e5"/>
+                  <stop offset="1" stop-color="#b0bcd9"/>
+                </linearGradient>
+                <linearGradient id="gd-fir-glaze" x2="0" y2="1">
+                  <stop stop-color="#7788a3"/>
+                  <stop offset="1" stop-color="#455676"/>
+                </linearGradient>
+                <g id="gd-fir">
+                  <path d="M0 0c-2 11-8 22-14 27l6-1c-5 10-10 14-14 17l9-2c-4 8-9 13-15 18l22-3-1 12H5L4 56l22 3c-6-5-11-10-15-18l10 2c-7-6-11-11-14-17l6 1C7 20 3 11 0 0Z"
+                    fill="url(#gd-fir-glaze)"/>
+                  <path d="M0 9q-4 11-10 16m7 4q-5 8-13 12m13 2q-7 9-20 13m27-22 8 6m-7 8q6 5 14 8"
+                    fill="none" stroke="#b8c6da" stroke-width="1.5" stroke-linecap="round" opacity=".62"/>
+                </g>
+              </defs>
+              <path fill="url(#gd-distant-snow)" d="M0 64c128-28 196 20 304 24 96 4 199-24 300-14 97 9 154 21 238 2 139-31 226-40 358-6v150H0Z"/>
+              <path d="M0 64c128-28 196 20 304 24m538-12c139-31 226-40 358-6" fill="none" stroke="#d4d9e7" stroke-opacity=".36" stroke-width="2"/>
+              <g opacity=".84">
+                <use href="#gd-fir" transform="translate(21 29) scale(1.16)"/>
+                <use href="#gd-fir" transform="translate(61 45) scale(.84)"/>
+                <use href="#gd-fir" transform="translate(108 52) scale(.7)"/>
+                <use href="#gd-fir" transform="translate(154 53) scale(.82)"/>
+                <use href="#gd-fir" transform="translate(186 69) scale(.52)"/>
+                <use href="#gd-fir" transform="translate(1003 61) scale(.61)"/>
+                <use href="#gd-fir" transform="translate(1045 41) scale(.9)"/>
+                <use href="#gd-fir" transform="translate(1096 52) scale(.8)"/>
+                <use href="#gd-fir" transform="translate(1144 32) scale(1.12)"/>
+                <use href="#gd-fir" transform="translate(1184 46) scale(.88)"/>
+              </g>
+              <path fill="url(#gd-middle-snow)" d="M0 90c110 8 174-4 283 10 147 19 252 20 363 12 153-11 275-34 409-19 61 6 108 10 145 8v119H0Z"/>
+              <path fill="none" stroke="#f0eff8" stroke-width="1.7" stroke-opacity=".5" d="M0 90c110 8 174-4 283 10m530-3c82-9 161-13 242-4 61 6 108 10 145 8"/>
+              <path fill="url(#gd-near-snow)" d="M0 136c88-20 163-12 250-8 123 6 211-10 341-7 143 3 181 25 312 13 132-11 199-15 297-3v89H0Z"/>
+              <path d="M0 137c88-20 163-12 250-8 123 6 211-10 341-7 143 3 181 25 312 13 132-11 199-15 297-3" fill="none" stroke="#fff5fb" stroke-width="2" stroke-opacity=".67"/>
+              <g fill="none" stroke-linecap="round">
+                <path d="M138 160c45-5 70-3 107 0m105-20c45 1 74-1 106-3m80 47c53-5 127-4 185 1m74-31c40 5 85 6 119 2m74 19c36-5 67-5 91-4" stroke="#f8f8ff" stroke-width="2" opacity=".62"/>
+                <path d="M37 189c30 0 55-5 88-4m123-10c19 0 38-2 50-2m372-16c25 0 40 2 63 4m45 40c31 3 62 2 86 0m223-49 61-2" stroke="#a1abc8" stroke-width="2" opacity=".55"/>
+              </g>
+              <g fill="#f9f7fb" opacity=".78">
+                <ellipse cx="166" cy="180" rx="3" ry="1"/>
+                <ellipse cx="314" cy="149" rx="2" ry="1"/>
+                <ellipse cx="420" cy="197" rx="4" ry="1.2"/>
+                <ellipse cx="501" cy="161" rx="2.5" ry="1"/>
+                <ellipse cx="583" cy="205" rx="3.5" ry="1.2"/>
+                <ellipse cx="751" cy="176" rx="3" ry="1"/>
+                <ellipse cx="970" cy="194" rx="4" ry="1.2"/>
+                <ellipse cx="1105" cy="190" rx="3" ry="1"/>
+              </g>
+            </svg>
+
+            <svg class="gd-candy gd-candy--west" viewBox="0 0 154 132" focusable="false">
+              <defs>
+                <linearGradient id="gd-ruby" x2=".85" y2=".7">
+                  <stop stop-color="#ee7890"/>
+                  <stop offset=".64" stop-color="#c64f73"/>
+                  <stop offset="1" stop-color="#872e54"/>
+                </linearGradient>
+                <linearGradient id="gd-ivory" x2=".85" y2="1">
+                  <stop stop-color="#fff8e9"/>
+                  <stop offset="1" stop-color="#d4becf"/>
+                </linearGradient>
+                <linearGradient id="gd-gumdrop" x2=".9" y2=".85">
+                  <stop stop-color="#ffda92"/>
+                  <stop offset="1" stop-color="#d78b72"/>
+                </linearGradient>
+                <path id="gd-cane-shape" d="M45 111 33 45a21 21 0 0 1 41-8l2 11"/>
+                <mask id="gd-cane-mask" maskUnits="userSpaceOnUse" x="16" y="6" width="75" height="119">
+                  <use href="#gd-cane-shape" fill="none" stroke="#fff" stroke-width="17" stroke-linecap="round"/>
+                </mask>
+              </defs>
+              <path d="M9 119c17-3 27-8 50-6 19 2 29-2 53-2 17 0 28 2 35 7-41 9-97 11-138 1Z" fill="#8e9bb9" opacity=".27"/>
+              <g fill="none" stroke-linecap="round">
+                <use href="#gd-cane-shape" stroke="#67455f" stroke-width="19.5" opacity=".56"/>
+                <use href="#gd-cane-shape" stroke="url(#gd-ivory)" stroke-width="17"/>
+                <path d="m22 101 40-23M17 81l40-24M14 61l38-25M16 39l24-22m9 33L63 8m-2 54 30-31m-34 79 3-3"
+                  stroke="url(#gd-ruby)" stroke-width="8" mask="url(#gd-cane-mask)"/>
+                <path d="M43 104 32 45c-2-11 6-21 16-24 6-2 13-1 17 3" stroke="#fff7eb" stroke-width="2" opacity=".55"/>
+                <path d="M111 115q-4-15-19-20m19 20q4-13 14-17m-14 17q7-9 19-8" stroke="#6c81a5" stroke-width="1.6" opacity=".75"/>
+              </g>
+              <path d="M70 116c-1-4 2-16 8-19 8-4 16 7 17 16 0 4-4 6-12 6-7 0-12-1-13-3Z" fill="url(#gd-gumdrop)" stroke="#b97e7b"/>
+              <path d="M74 109q2-6 5-8" fill="none" stroke="#ffe6aa" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M25 117c11-7 15-7 22-5 5 2 12 2 18 1l-3 6c-12 3-31 4-37-2Z" fill="#edf1f8"/>
+              <path d="M123 89v10m-5-5h10m-20-19v7m-3.5-3.5h7" fill="none" stroke="#f6f3fb" stroke-width="1.2" stroke-linecap="round"/>
+              <g fill="#fff3df">
+                <circle cx="80" cy="106" r="1.1"/>
+                <circle cx="85" cy="109" r="1"/>
+                <circle cx="88" cy="113" r=".9"/>
+                <circle cx="77" cy="112" r=".8"/>
+                <circle cx="83" cy="115" r=".9"/>
+              </g>
+            </svg>
+
+            <svg class="gd-candy gd-candy--east" viewBox="0 0 154 132" focusable="false">
+              <defs>
+                <linearGradient id="gd-mint" x2=".8" y2="1">
+                  <stop stop-color="#8ddcc2"/>
+                  <stop offset="1" stop-color="#3d8c96"/>
+                </linearGradient>
+                <radialGradient id="gd-peppermint" cx=".35" cy=".28" r=".75">
+                  <stop stop-color="#fffbeb"/>
+                  <stop offset=".82" stop-color="#f2eee4"/>
+                  <stop offset="1" stop-color="#bcbad0"/>
+                </radialGradient>
+                <linearGradient id="gd-jelly" x2=".8" y2="1">
+                  <stop stop-color="#f6a6c9"/>
+                  <stop offset="1" stop-color="#a55c8d"/>
+                </linearGradient>
+                <path id="gd-peppermint-swish" d="M94 53c-2-11 1-20 5-26 4 1 8 2 11 5-8 4-14 13-16 21Z"/>
+              </defs>
+              <path d="M6 119c17-3 27-8 50-6 19 2 29-2 53-2 17 0 28 2 35 7-41 9-97 11-138 1Z" fill="#8e9bb9" opacity=".27"/>
+              <path d="m80 114 13-61" stroke="#78576c" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+              <path d="m80 113 13-60" stroke="#ecd9d5" stroke-width="6" stroke-linecap="round"/>
+              <circle cx="94" cy="53" r="28.5" fill="url(#gd-peppermint)" stroke="#756d89" stroke-width="1.6"/>
+              <g fill="url(#gd-mint)">
+                <use href="#gd-peppermint-swish"/>
+                <use href="#gd-peppermint-swish" transform="rotate(60 94 53)"/>
+                <use href="#gd-peppermint-swish" transform="rotate(120 94 53)"/>
+                <use href="#gd-peppermint-swish" transform="rotate(180 94 53)"/>
+                <use href="#gd-peppermint-swish" transform="rotate(240 94 53)"/>
+                <use href="#gd-peppermint-swish" transform="rotate(300 94 53)"/>
+              </g>
+              <path d="M72 46c3-9 10-15 19-17m17 42c4-3 7-7 9-13" stroke="#fff8ec" stroke-width="2" stroke-linecap="round" fill="none" opacity=".74"/>
+              <path d="M42 116c-2-5 2-17 8-20 7-4 16 7 17 16 1 5-5 7-12 7-6 0-11-1-13-3Z" fill="url(#gd-jelly)" stroke="#9d6e9c"/>
+              <path d="M46 109q2-6 5-8" fill="none" stroke="#ffe4e8" stroke-width="1.5" stroke-linecap="round"/>
+              <g fill="#fff4ef">
+                <circle cx="53" cy="106" r="1.1"/>
+                <circle cx="57" cy="109" r=".9"/>
+                <circle cx="60" cy="114" r=".9"/>
+                <circle cx="49" cy="112" r=".9"/>
+                <circle cx="54" cy="115" r=".9"/>
+              </g>
+              <path d="M70 118c7-6 11-7 18-5s16 2 21 1l-3 5c-11 3-29 3-36-1Z" fill="#eef1f8"/>
+              <path d="M18 114q-1-9-8-15m8 15q3-13 10-12m-11 12q7-6 13-5" fill="none" stroke="#6c81a5" stroke-width="1.6" stroke-linecap="round" opacity=".75"/>
+              <path d="M134 79v10m-5-5h10m-101 1v7m-3.5-3.5h7" fill="none" stroke="#f6f3fb" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="house-row" role="group" aria-label="Gingerbread houses">
+            <svg class="village-terrace" viewBox="0 0 480 76" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path d="M0 31C72 18 124 7 209 20S381 6 480 28v48H0Z" fill="url(#gd-distant-snow)"/>
+              <path d="M0 38c83-16 116-13 203-8 106 7 173-18 277-2v48H0Z" fill="url(#gd-near-snow)"/>
+              <path d="M0 39c83-16 116-13 203-8 106 7 173-18 277-2" stroke="#fff6ff" stroke-opacity=".64" fill="none"/>
+            </svg>
+            <div class="ginger-house ginger-house--post" role="group" aria-labelledby="gv-name-post">
+              <div class="house-figure">
+                <svg class="house-art" viewBox="0 0 220 218" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="gv-post-cookie" x2=".25" y2="1" gradientUnits="objectBoundingBox">
+                      <stop stop-color="#ecad71"/><stop offset="1" stop-color="#a75d49"/>
+                    </linearGradient>
+                    <linearGradient id="gv-post-roof" x2=".7" y2="1" gradientUnits="objectBoundingBox">
+                      <stop stop-color="#ca6374"/><stop offset="1" stop-color="#8b3d60"/>
+                    </linearGradient>
+                  </defs>
+                  <ellipse cx="111" cy="206" rx="106" ry="9" fill="#35496d" opacity=".32"/>
+                  <path d="M149 57V36l20 2 1 38" fill="#a85e51" stroke="#653948" stroke-width="3"/>
+                  <path d="m145 37 27 2-1-8-26-2z" fill="#ffeacf"/>
+                  <path d="M27 105 110 26l84 79v97q-1 5-8 5H34q-7 0-7-5z" fill="url(#gv-post-cookie)" stroke="#733e4b" stroke-width="4" stroke-linejoin="round"/>
+                  <path d="M35 116v83m149-86v87M27 199h167" fill="none" stroke="#884752" stroke-width="3" opacity=".45"/>
+                  <path d="m10 106 86-81q13-12 26-1l87 81q5 6-1 11-5 4-11 0L110 37l-87 79q-8 5-13-1-4-4 0-9z" fill="url(#gv-post-roof)" stroke="#69364b" stroke-width="3" stroke-linejoin="round"/>
+                  <path class="house-icing" stroke-width="7" d="m12 110 84-80q14-13 27-1l85 81"/>
+                  <path class="house-icing" stroke-width="3" d="m29 101 13-3 2-11 13-3 2-10 12-3 3-11 13-3 2-11m44 0 2 10 13 3 2 10 13 3 2 11 12 3 2 10 13 4"/>
+                  <path d="M110 5c-8 0-14 5-14 13s6 14 14 14 14-6 14-14-6-13-14-13z" fill="#fff1d9" stroke="#963f58" stroke-width="2"/>
+                  <path d="M110 18q2-8 10-8m-10 8q8-1 12 6m-12-6q4 7-1 13m1-13q-7 5-12 0m12 0q-7-4-4-11" fill="none" stroke="#cd5574" stroke-width="3" stroke-linecap="round"/>
+                  <path class="house-crumb" stroke-width="2" d="M42 120h9m-3-5h12m104 3h11m-8 6h10M38 179h9m126 0h9m-129 10h9m98 1h11M70 115h4m73-2h6"/>
+                  <path class="house-icing" stroke-width="3.5" d="M40 119q10 9 20 0 10 9 20 0 10 9 20 0 10 9 20 0 10 9 20 0 10 9 20 0 10 9 20 0"/>
+                  <path d="M88 204v-33a22 22 0 0 1 44 0v33z" fill="#774352" stroke="#fff1d9" stroke-width="4"/>
+                  <path d="M96 201v-31a14 14 0 0 1 28 0v31zm13-44v42" fill="#ad5961" stroke="#8a4754" stroke-width="2"/>
+                  <path d="m104 178 6 4 6-4m-12 8h12" fill="none" stroke="#f8c899" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="120" cy="191" r="2.1" fill="#ffd28f"/>
+                  <path d="M26 198v-28c0-7-11-8-11-1v3m180 26v-28c0-7 11-8 11-1v3" fill="none" stroke="#fff1d9" stroke-width="7" stroke-linecap="round"/>
+                  <path d="m16 165 4 5m5 3-3 4m4 3-4 5m4 3-4 5m182-28-4 5m-5 3 3 4m-3 3 3 5m-3 3 3 5" fill="none" stroke="#ce5772" stroke-width="2.9"/>
+                  <path class="house-icing" stroke-width="4" d="M31 202q9-2 15 0 8 2 17 0 9-2 19 0m55 0q12-3 23 0 10 2 23-1"/>
+                  <path d="m93 203 35 0 5 4H88z" fill="#f4c1a5" stroke="#97565d" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="m58 106 4-4 4 4-4 4zm95 0 4-4 4 4-4 4z" fill="#ef859b"/>
+                </svg>
+                <button type="button" class="house-window house-window--round" data-window="post-attic" aria-pressed="false" aria-label="Peppermint Post, attic window" style="--wx:110;--wy:75"><span class="house-glass" aria-hidden="true"></span></button>
+                <button type="button" class="house-window" data-window="post-left" aria-pressed="false" aria-label="Peppermint Post, left window" style="--wx:61;--wy:154"><span class="house-glass" aria-hidden="true"></span></button>
+                <button type="button" class="house-window" data-window="post-right" aria-pressed="false" aria-label="Peppermint Post, right window" style="--wx:159;--wy:154"><span class="house-glass" aria-hidden="true"></span></button>
+              </div>
+              <span class="house-name" id="gv-name-post">Peppermint Post</span>
+            </div>
+
+            <div class="ginger-house ginger-house--bakery" role="group" aria-labelledby="gv-name-bakery">
+              <div class="house-figure">
+                <svg class="house-art" viewBox="0 0 220 218" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="gv-bakery-cookie" x2=".25" y2="1" gradientUnits="objectBoundingBox">
+                      <stop stop-color="#ebae72"/><stop offset="1" stop-color="#a4654a"/>
+                    </linearGradient>
+                    <linearGradient id="gv-bakery-roof" x2=".25" y2="1" gradientUnits="objectBoundingBox">
+                      <stop stop-color="#55bba7"/><stop offset="1" stop-color="#2c716a"/>
+                    </linearGradient>
+                  </defs>
+                  <ellipse cx="111" cy="206" rx="106" ry="9" fill="#35496d" opacity=".3"/>
+                  <path d="m149 52 3-31 21 3-1 49z" fill="#b77356" stroke="#75474d" stroke-width="3"/>
+                  <path d="m149 21 27 2-1-7-26-3q-3 3 0 8z" fill="#fff1d9"/>
+                  <path d="M24 112 50 70l60-32 62 32 24 42v89q-1 6-8 6H33q-8 0-9-5z" fill="url(#gv-bakery-cookie)" stroke="#77454d" stroke-width="4" stroke-linejoin="round"/>
+                  <path d="M8 115c11-4 16-19 24-31 13-21 52-44 64-52q14-10 28 0c13 8 52 30 65 51 8 12 13 28 23 32q6 5 1 10-8 5-18-2c-12-8-14-23-26-33-13-11-30-24-59-34-29 10-47 23-60 34-11 10-14 25-25 33q-11 8-19 2-4-4 2-10z" fill="url(#gv-bakery-roof)" stroke="#225758" stroke-width="3"/>
+                  <path class="house-icing" stroke-width="6" d="M9 118c12-5 16-20 25-33 14-21 50-43 63-51q13-9 26 0c14 8 50 30 64 51 9 13 13 27 24 32"/>
+                  <path class="house-icing" stroke-width="2.6" d="M31 105q11 6 14-8 11 6 14-9 12 5 15-9 11 4 15-10m42 0q4 14 15 10 3 14 15 9 3 15 14 9 4 14 15 8"/>
+                  <path d="M91 35q-4-1-4-6 1-9 7-9 7 0 9 13m2-2q-4-1-3-8 0-13 8-13 8 0 9 13 1 7-4 8m5 2q1-12 8-13 6-1 8 9 1 4-3 6" fill="#dda4db" stroke="#64506a" stroke-width="2.2"/>
+                  <path d="m108 16-1 4m20 5-1 2m-33-2-1 2" fill="none" stroke="#fff4ed" stroke-width="2" stroke-linecap="round"/>
+                  <path class="house-crumb" stroke-width="2" d="M40 128h10m118 0h11m-139 59h11m-14 5h8m132-6h7m-14 6h11M74 106h9m57 0h7"/>
+                  <path class="house-icing" stroke-width="3" d="M35 174v21m150-21v21m-141 6q17-6 33 0m66 0q17-6 33 0"/>
+                  <path d="M87 203v-39a23 23 0 0 1 46 0v39z" fill="#4f7370" stroke="#ffeed2" stroke-width="4"/>
+                  <path d="M95 199v-35q0-14 15-14t15 14v35zm15-48v47" fill="#63968a" stroke="#416963" stroke-width="1.8"/>
+                  <path d="M72 119h76l-5 15q-4 7-11 1-6 7-12 0-4 7-10 0-6 7-11 0-6 7-12 0-7 6-11-1z" fill="#c883b4" stroke="#744c70" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="m76 120 8 0 4 15q-7 6-11-1zm17 0h9l-2 15q-5 6-11 0zm18 0h9l1 15q-5 6-11 0zm17 0h9l-5 15q-6 6-10 0z" fill="#fff0d9"/>
+                  <path d="M72 119h76" stroke="#fff2d7" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="m103 177 14 0m-10-6q-4-3-1-7m6 7q-4-3-1-7" fill="none" stroke="#ffedcd" stroke-width="1.7" stroke-linecap="round"/>
+                  <circle cx="120" cy="190" r="2" fill="#ffcf8f"/>
+                  <path d="M85 203h50l4 4H81z" fill="#eabc98" stroke="#87575c" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M16 204q-5-2-2-9 3-9 9-9 7 1 9 11 1 7-4 8zm177 0q-6-1-4-7 2-10 8-11 7 1 10 9 3 7-1 9z" fill="#e99c91" stroke="#9d575f" stroke-width="2"/>
+                  <path d="m19 195 1-2m178-1 1 2" stroke="#fff0d9" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <button type="button" class="house-window house-window--round" data-window="bakery-attic" aria-pressed="false" aria-label="Gumdrop Bakery, attic window" style="--wx:110;--wy:76"><span class="house-glass" aria-hidden="true"></span></button>
+                <button type="button" class="house-window" data-window="bakery-left" aria-pressed="false" aria-label="Gumdrop Bakery, left window" style="--wx:56;--wy:154"><span class="house-glass" aria-hidden="true"></span></button>
+                <button type="button" class="house-window" data-window="bakery-right" aria-pressed="false" aria-label="Gumdrop Bakery, right window" style="--wx:164;--wy:154"><span class="house-glass" aria-hidden="true"></span></button>
+              </div>
+              <span class="house-name" id="gv-name-bakery">Gumdrop Bakery</span>
+            </div>
+
+            <div class="ginger-house ginger-house--bellhouse" role="group" aria-labelledby="gv-name-bellhouse">
+              <div class="house-figure">
+                <svg class="house-art" viewBox="0 0 220 218" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="gv-bell-cookie" x2=".25" y2="1" gradientUnits="objectBoundingBox">
+                      <stop stop-color="#e2a474"/><stop offset="1" stop-color="#a35d58"/>
+                    </linearGradient>
+                    <linearGradient id="gv-bell-roof" x2=".7" y2="1" gradientUnits="objectBoundingBox">
+                      <stop stop-color="#9a7fc6"/><stop offset="1" stop-color="#5f4b89"/>
+                    </linearGradient>
+                  </defs>
+                  <ellipse cx="111" cy="206" rx="103" ry="9" fill="#35496d" opacity=".32"/>
+                  <path d="M19 126 53 102l24 12V61l33-33 33 33v53l24-12 34 24v75q0 6-7 6H26q-7 0-7-6z" fill="url(#gv-bell-cookie)" stroke="#744557" stroke-width="4" stroke-linejoin="round"/>
+                  <path d="M77 100v100m66-100v100" fill="none" stroke="#965466" stroke-width="3"/>
+                  <path d="M8 122q25-12 39-29 5-6 11-2l20 13v20L54 109l-37 22q-13 6-9-9zm204 0q-25-12-39-29-5-6-11-2l-20 13v20l24-15 37 22q13 6 9-9z" fill="url(#gv-bell-roof)" stroke="#524171" stroke-width="3"/>
+                  <path class="house-icing" stroke-width="5.5" d="M11 124q26-13 38-29 4-4 8-1l21 14m131 16q-26-13-38-29-4-4-8-1l-21 14"/>
+                  <path d="M69 67q-4-6 4-12 17-13 30-39l7-12 7 12q13 26 30 39 8 6 4 12-4 6-12 2l-29-21-29 21q-8 4-12-2z" fill="url(#gv-bell-roof)" stroke="#51416f" stroke-width="3"/>
+                  <path class="house-icing" stroke-width="5.5" d="M73 62q18-12 29-34l8-14 8 14q11 22 29 34"/>
+                  <path d="m110 2 2.8 6.8 7.2.7-5.5 4.7 1.5 7.1-6-3.7-6 3.7 1.5-7.1-5.5-4.7 7.2-.7z" fill="#ffdf96" stroke="#9a6766" stroke-width="1.4" stroke-linejoin="round"/>
+                  <path class="house-icing" stroke-width="2.8" d="M84 99q8 8 16 0 10 9 20 0 8 8 16 0M25 183q7 6 14 0 7 6 14 0 8 6 15 0m84 0q7 6 15 0 7 6 14 0 7 6 14 0"/>
+                  <path d="M95 201v-39q0-19 15-28 15 9 15 28v39z" fill="#7e5b85" stroke="#ffe9d3" stroke-width="4"/>
+                  <path d="M102 201v-37q0-10 8-17 8 7 8 17v37zm8-51v50" fill="#a1769e" stroke="#705378" stroke-width="1.7"/>
+                  <path d="M104 128q3-3 3-8 0-3 3-3t3 3q0 5 3 8zm6 3h.1" fill="#ffcf93" stroke="#ffdfad" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="115" cy="187" r="2" fill="#ffd390"/>
+                  <path class="house-crumb" stroke-width="2.1" d="M28 137h6m27-11h7m84 0h7m27 11h6M27 192h10m146 1h11M83 171h6m41 0h6m-54 12h6m45 0h6"/>
+                  <path class="house-icing" stroke-width="3.3" d="M27 200q13-2 22 1 9 2 20-1m81 0q14-2 21 1 10 2 23-1"/>
+                  <path d="M94 201h32l5 6H89z" fill="#e0aec6" stroke="#875265" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M85 120h2m46 0h2m-84 2h2m114 0h2" stroke="#e7bcff" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <button type="button" class="house-window house-window--round" data-window="bellhouse-belfry" aria-pressed="false" aria-label="Bonbon Bellhouse, belfry window" style="--wx:110;--wy:75"><span class="house-glass" aria-hidden="true"></span></button>
+                <button type="button" class="house-window" data-window="bellhouse-left" aria-pressed="false" aria-label="Bonbon Bellhouse, left window" style="--wx:51;--wy:153"><span class="house-glass" aria-hidden="true"></span></button>
+                <button type="button" class="house-window" data-window="bellhouse-right" aria-pressed="false" aria-label="Bonbon Bellhouse, right window" style="--wx:169;--wy:153"><span class="house-glass" aria-hidden="true"></span></button>
+              </div>
+              <span class="house-name" id="gv-name-bellhouse">Bonbon Bellhouse</span>
+            </div>
+
+            <div class="ginger-house ginger-house--inn" role="group" aria-labelledby="gv-name-inn">
+              <div class="house-figure">
+                <svg class="house-art" viewBox="0 0 220 218" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="gv-inn-cookie" x2=".25" y2="1" gradientUnits="objectBoundingBox">
+                      <stop stop-color="#ebb87d"/><stop offset="1" stop-color="#ac6a50"/>
+                    </linearGradient>
+                    <linearGradient id="gv-inn-roof" x2=".6" y2="1" gradientUnits="objectBoundingBox">
+                      <stop stop-color="#6dbacb"/><stop offset="1" stop-color="#3f688e"/>
+                    </linearGradient>
+                  </defs>
+                  <ellipse cx="109" cy="206" rx="106" ry="9" fill="#35496d" opacity=".31"/>
+                  <path d="M147 70V44l20 1v39" fill="#af6c58" stroke="#754754" stroke-width="3"/>
+                  <path d="M145 45q7-2 24 1v-8l-24-1z" fill="#fff1d9"/>
+                  <path d="M21 114 86 34l53 57h31l29 34v77q-2 5-9 5H29q-6 0-8-6z" fill="url(#gv-inn-cookie)" stroke="#754353" stroke-width="4" stroke-linejoin="round"/>
+                  <path d="M95 86h72q6 0 9 4l33 31q6 5 0 11-4 4-10 1l-35-30h-59z" fill="url(#gv-inn-roof)" stroke="#3b5e80" stroke-width="3" stroke-linejoin="round"/>
+                  <path class="house-icing" stroke-width="6" d="m104 89 61 1q6 0 10 5l34 30"/>
+                  <path d="M9 112q32-35 61-77l12-16q4-5 8 0l12 16q30 43 62 77 6 6 1 11-5 5-11 1L86 45l-66 79q-7 5-12-1-4-5 1-11z" fill="url(#gv-inn-roof)" stroke="#355875" stroke-width="3"/>
+                  <path class="house-icing" stroke-width="6.5" d="M11 116q33-35 61-77l14-17 14 17q29 42 61 77"/>
+                  <path class="house-icing" stroke-width="2.8" d="M27 107q11 2 11-11 11 2 11-11 11 2 11-12m53 0q0 14 11 12 0 13 11 11 0 13 11 11m23 3q0 10 10 9 0 9 11 8"/>
+                  <path d="M81 23q-12 1-15-9 10-6 18 4-2-10 5-14 8 8 2 16 10-7 18-2-5 8-18 7z" fill="#7fbf9c" stroke="#4c776c" stroke-width="1.5" stroke-linejoin="round"/>
+                  <circle cx="83" cy="22" r="3.6" fill="#ef9a90"/><circle cx="90" cy="23" r="3.3" fill="#d3697b"/>
+                  <path class="house-crumb" stroke-width="2" d="M36 125h9m124 7h13m-145 48h9m-13 7h11m125-4h15m-9 7h9M75 114h8m6 0h6m28 16h6"/>
+                  <path class="house-icing" stroke-width="3.2" d="M70 106q7 11 15 1 9 10 17-1M28 199q13-3 25 0 13 2 27-1m58 0q14 3 24 0 10-3 27 0"/>
+                  <path d="M87 202v-33a21 21 0 0 1 42 0v33z" fill="#527792" stroke="#fff0d7" stroke-width="4"/>
+                  <path d="M95 200v-31a13 13 0 0 1 26 0v31zm6-39v38m13-39v39" fill="#709aac" stroke="#4b6e88" stroke-width="1.6"/>
+                  <circle cx="116" cy="183" r="2" fill="#ffd28f"/>
+                  <path d="M101 141q-4-8 3-10 4-1 5 4 3-6 7-3 5 4-1 10l-6 5z" fill="#e68599" stroke="#934e65" stroke-width="1.5" stroke-linejoin="round"/>
+                  <path d="M87 202h43l4 5H83z" fill="#aad3e2" stroke="#577d91" stroke-width="2" stroke-linejoin="round"/>
+                  <path d="M22 184q2-7 11-5m160 5q-2-7-11-5m-155 9q-9-6-13 0 4 5 14 3m165-3q9-6 13 0-4 5-14 3" fill="#78b798" stroke="#537f72" stroke-width="1.7" stroke-linecap="round"/>
+                  <path d="M18 195h.1m15-4h.1m167 4h.1m-15-4h.1" stroke="#ec8795" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+                <button type="button" class="house-window" data-window="inn-attic" aria-pressed="false" aria-label="Marzipan Inn, attic window" style="--wx:86;--wy:75"><span class="house-glass" aria-hidden="true"></span></button>
+                <button type="button" class="house-window" data-window="inn-left" aria-pressed="false" aria-label="Marzipan Inn, left window" style="--wx:53;--wy:153"><span class="house-glass" aria-hidden="true"></span></button>
+                <button type="button" class="house-window" data-window="inn-right" aria-pressed="false" aria-label="Marzipan Inn, right window" style="--wx:162;--wy:153"><span class="house-glass" aria-hidden="true"></span></button>
+              </div>
+              <span class="house-name" id="gv-name-inn">Marzipan Inn</span>
+            </div>
+          </div>
+        </div>
+        <div class="village-game" id="village-game" hidden>
+          <span class="village-game__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M5 20V10a7 7 0 0 1 14 0v10H5Z M12 3v17 M5 12h14 M3.5 21h17"/>
+            </svg>
+          </span>
+          <div>
+            <p class="village-game__title">Window watch</p>
+            <p class="village-game__message" id="village-game-status" role="status" aria-atomic="true"></p>
+            <progress class="village-game__meter" id="village-game-progress" max="1" value="0" aria-label="Windows lit"></progress>
+          </div>
+          <button class="village-game__action" id="village-game-action" type="button">Find a dark window</button>
+        </div>
+      </section>
+    </main>
+    <footer class="credits">
+      <span>✦ &nbsp; Baked for Guildmas</span>
+      <span>A tiny winter game</span>
+    </footer>
+  </div>
+  <script>
+    (() => {
+      const scene = document.getElementById('village-scene');
+      const game = document.getElementById('village-game');
+      if (!scene || !game) return;
+
+      const windows = [...scene.querySelectorAll('button[data-window]')];
+      if (!windows.length) return;
+
+      const status = document.getElementById('village-game-status');
+      const progress = document.getElementById('village-game-progress');
+      const action = document.getElementById('village-game-action');
+      const total = windows.length;
+      const isDark = (windowButton) => windowButton.getAttribute('aria-pressed') !== 'true';
+      const clearHint = (windowButton) => windowButton.removeAttribute('data-hint');
+
+      function updateProgress() {
+        const lit = total - windows.filter(isDark).length;
+        const complete = lit === total;
+        const count = complete && total === 1
+          ? 'The window is lit.'
+          : `${lit} of ${total} ${total === 1 ? 'window' : 'windows'} lit.`;
+        status.textContent = complete
+          ? `${count} The village is glowing!`
+          : count;
+        progress.value = lit;
+        game.toggleAttribute('data-complete', complete);
+        const label = complete ? 'Play again' : 'Find a dark window';
+        if (action.textContent !== label) action.textContent = label;
+      }
+
+      for (const windowButton of windows) {
+        windowButton.addEventListener('blur', () => clearHint(windowButton));
+        windowButton.addEventListener('click', () => {
+          clearHint(windowButton);
+          if (!isDark(windowButton)) return;
+          windowButton.setAttribute('aria-pressed', 'true');
+          updateProgress();
+        });
+      }
+
+      action.addEventListener('click', () => {
+        const next = windows.find(isDark);
+        if (next) {
+          // Focus moved by a mouse or touch press is not :focus-visible, so mark the window to keep its ring showing.
+          next.setAttribute('data-hint', '');
+          next.focus({ focusVisible: true });
+          return;
+        }
+
+        for (const windowButton of windows) {
+          windowButton.setAttribute('aria-pressed', 'false');
+        }
+        updateProgress();
+        windows[0].focus();
+      });
+
+      progress.max = total;
+      updateProgress();
+      game.hidden = false;
+    })();
+  </script>
+</body>
+</html>
